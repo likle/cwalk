@@ -71,6 +71,40 @@ int absolute_normalization(void)
   return EXIT_SUCCESS;
 }
 
+int absolute_windows_mixed_drive(void)
+{
+  char buffer[FILENAME_MAX];
+  const char *expected = "D:\\app.txt";
+  size_t length;
+
+  cwk_path_set_style(CWK_STYLE_WINDOWS);
+  length = cwk_path_get_absolute("work", "D:\\logs\\..\\app.txt", buffer,
+    sizeof(buffer));
+
+  if (length != strlen(expected) || strcmp(buffer, expected) != 0) {
+    return EXIT_FAILURE;
+  }
+
+  return EXIT_SUCCESS;
+}
+
+int absolute_windows_mixed_unc(void)
+{
+  char buffer[FILENAME_MAX];
+  const char *expected = "\\\\server\\share\\logs";
+  size_t length;
+
+  cwk_path_set_style(CWK_STYLE_WINDOWS);
+  length = cwk_path_get_absolute("work", "\\\\server\\share\\logs", buffer,
+    sizeof(buffer));
+
+  if (length != strlen(expected) || strcmp(buffer, expected) != 0) {
+    return EXIT_FAILURE;
+  }
+
+  return EXIT_SUCCESS;
+}
+
 int absolute_mixed(void)
 {
   char buffer[FILENAME_MAX];
