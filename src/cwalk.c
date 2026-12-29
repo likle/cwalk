@@ -684,9 +684,12 @@ size_t cwk_path_get_absolute(const char *base, const char *path, char *buffer,
   size_t i;
   const char *paths[4];
 
-  // The basename should be an absolute path if the caller is using the API
-  // correctly. However, he might not and in that case we will append a fake
-  // root at the beginning.
+  // An absolute path supplies its own root, even if the base is relative.
+  if (cwk_path_is_absolute(path)) {
+    return cwk_path_normalize(path, buffer, buffer_size);
+  }
+
+  // Supply a root if the caller provided a relative base.
   if (cwk_path_is_absolute(base)) {
     i = 0;
   } else if (path_style == CWK_STYLE_WINDOWS) {
@@ -697,18 +700,9 @@ size_t cwk_path_get_absolute(const char *base, const char *path, char *buffer,
     i = 1;
   }
 
-  if (cwk_path_is_absolute(path)) {
-    // If the submitted path is not relative the base path becomes irrelevant.
-    // We will only normalize the submitted path instead.
-    paths[i++] = path;
-    paths[i] = NULL;
-  } else {
-    // Otherwise we append the relative path to the base path and normalize it.
-    // The result will be a new absolute path.
-    paths[i++] = base;
-    paths[i++] = path;
-    paths[i] = NULL;
-  }
+  paths[i++] = base;
+  paths[i++] = path;
+  paths[i] = NULL;
 
   // Finally join everything together and normalize it.
   return cwk_path_join_and_normalize_multiple(paths, buffer, buffer_size);
